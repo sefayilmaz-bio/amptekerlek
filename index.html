@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMP-Tekerlek — Antimikrobiyal Peptit Helikal Tekerlek &amp; Membran Tasarım Stüdyosu</title>
+  <meta name="description" content="Interactive structural peptide bioinformatics studio for Antimicrobial Peptide (AMP) Schiffer-Edmundson helical wheel projection, Eisenberg hydrophobic moment (μH), Boman index, hemolysis selectivity engineering, and live lipid bilayer disruption simulation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Editorial Scientific Instrument Header -->
+    <header class="top-header">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#0B1320" />
+            <path d="M18 5 A13 13 0 0 1 18 31" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M18 31 A13 13 0 0 1 18 5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="18" cy="7" r="2.7" fill="#38BDF8" />
+            <circle cx="27.5" cy="13" r="2.7" fill="#FBBF24" />
+            <circle cx="27.5" cy="23" r="2.7" fill="#F59E0B" />
+            <circle cx="8.5" cy="23" r="2.7" fill="#0284C7" />
+            <circle cx="8.5" cy="13" r="2.7" fill="#34D399" />
+            <line x1="18" y1="18" x2="25.5" y2="18" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" />
+            <polygon points="27.5,18 23.5,15.6 23.5,20.4" fill="#FDE047" />
+            <circle cx="18" cy="18" r="2.1" fill="#F8FAFC" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="appTitle">AMP-Tekerlek</h1>
+          <p id="appSubtitle">Antimikrobiyal Peptit Helikal Tekerlek, Hidrofobik Moment &amp; Membran Tasarım Stüdyosu</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="preset-control">
+          <label for="presetSelect" id="headerPresetLabel">Hazır Peptit</label>
+          <select id="presetSelect" class="select-input" aria-label="Curated AMP Preset"></select>
+        </div>
+
+        <button type="button" id="btnCustomModal" class="btn btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span id="lblBtnCustom">Özel Peptit</span>
+        </button>
+
+        <div class="export-dropdown" id="exportDropdown">
+          <button type="button" id="btnExportMenu" class="btn btn-secondary" aria-haspopup="true" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="lblBtnExport">Dışa Aktar</span>
+          </button>
+          <div class="dropdown-menu" id="exportMenu" role="menu">
+            <button type="button" class="dropdown-item" data-export="fasta" id="lblExportFasta">FASTA Dizisi (.fasta)</button>
+            <button type="button" class="dropdown-item" data-export="csv" id="lblExportCsv">Kalıntı Biyofizik Tablosu (.csv)</button>
+            <button type="button" class="dropdown-item" data-export="json" id="lblExportJson">Tam Farmakoloji Raporu (.json)</button>
+          </div>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="langTr" class="lang-btn active">TR</button>
+          <button type="button" id="langEn" class="lang-btn">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Experimental Control Ribbon -->
+    <section class="control-ribbon card" aria-label="Biophysical Parameters">
+      <div class="ribbon-group">
+        <span class="ribbon-label" id="lblCtrlConformation">Konformasyon Açısı (θ)</span>
+        <div class="segmented-control" id="angleControls">
+          <button type="button" class="seg-btn active" data-angle="100" id="lblConfAlpha">α-Heliks (100°)</button>
+          <button type="button" class="seg-btn" data-angle="120" id="lblConf310">3₁₀-Heliks (120°)</button>
+          <button type="button" class="seg-btn" data-angle="180" id="lblConfBeta">β-Yaprak (180°)</button>
+        </div>
+      </div>
+
+      <div class="ribbon-divider"></div>
+
+      <div class="ribbon-group amidation-group">
+        <label class="switch-label" for="toggleAmidation">
+          <input type="checkbox" id="toggleAmidation" />
+          <span class="switch-track"></span>
+          <span class="switch-text">
+            <strong id="lblCtrlAmidation">C-uç Amidasyon (-NH₂)</strong>
+            <small id="lblCtrlAmidationHint">Net yük +1</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="ribbon-divider"></div>
+
+      <div class="ribbon-group ph-group">
+        <div class="ph-header">
+          <span class="ribbon-label" id="lblCtrlPh">Ortam pH</span>
+          <span class="ph-readout">
+            <strong id="phValueDisplay" class="mono">7.4</strong>
+            <span id="phTagDisplay" class="micro-badge">Fizyolojik</span>
+          </span>
+        </div>
+        <input type="range" id="phSlider" min="5.5" max="8.0" step="0.1" value="7.4" aria-label="Buffer pH" />
+      </div>
+
+      <div class="ribbon-spacer"></div>
+
+      <div class="ribbon-actions">
+        <button type="button" id="btnOptimize" class="btn btn-emerald">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
+          </svg>
+          <span id="lblBtnOptimize">Seçiciliği Artır (Optimize)</span>
+        </button>
+        <button type="button" id="btnReset" class="btn btn-ghost" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          <span id="lblBtnReset">Orijinale Dön</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Mutation Tracking Strip (Visible when edited or subtle baseline indicator) -->
+    <div class="mutation-bar" id="mutationBar">
+      <div class="mutation-bar-left">
+        <span class="mut-bar-label" id="lblMutationsApplied">Aktif Mutasyonlar</span>
+        <div class="mutation-chips" id="mutationChips"></div>
+      </div>
+      <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- 4 Crisp KPI Instrument Cards -->
+    <section class="kpi-grid" aria-label="Biophysical Metrics">
+      <!-- KPI 1: Hydrophobic Moment -->
+      <article class="kpi-card card">
+        <div class="kpi-top">
+          <span class="kpi-title" id="lblKpiMuH">Hidrofobik Moment (μH)</span>
+          <span class="status-badge" id="badgeMuH">Güçlü Amfipatik</span>
+        </div>
+        <div class="kpi-main">
+          <span class="kpi-value mono" id="valMuH">0.353</span>
+          <span class="kpi-unit mono" id="valPhi">φ 142°</span>
+        </div>
+        <div class="kpi-meta">
+          <span id="lblFaceSep">Yüz Ayrışması</span>: <strong class="mono" id="valFaceSep">78%</strong>
+          <span class="meta-dot">·</span>
+          <span>max₁₁ <strong class="mono" id="valMaxWMuH">0.568</strong></span>
+        </div>
+      </article>
+
+      <!-- KPI 2: Net Charge & Boman Index -->
+      <article class="kpi-card card">
+        <div class="kpi-top">
+          <span class="kpi-title" id="lblKpiChargeBoman">Net Yük (z) &amp; Boman İndeksi</span>
+          <span class="status-badge" id="badgeCharge">Optimal Katyonik</span>
+        </div>
+        <div class="kpi-main">
+          <span class="kpi-value mono" id="valCharge">+6.0</span>
+          <span class="kpi-unit mono" id="valBoman">Boman +0.57</span>
+        </div>
+        <div class="kpi-meta">
+          <span id="lblMeanH">⟨H⟩ Eisenberg</span>: <strong class="mono" id="valMeanH">+0.10</strong>
+          <span class="meta-dot">·</span>
+          <span id="lblGravy">GRAVY</span>: <strong class="mono" id="valGravy">+0.27</strong>
+        </div>
+      </article>
+
+      <!-- KPI 3: Bacterial Membrane Affinity -->
+      <article class="kpi-card card">
+        <div class="kpi-top">
+          <span class="kpi-title" id="lblKpiBacteria">Bakteriyel Membran Afinitesi</span>
+          <span class="status-badge badge-cyan" id="badgeMechanism">Fıçı-Çıta Poru</span>
+        </div>
+        <div class="kpi-main">
+          <span class="kpi-value mono" id="valBactScore">89</span>
+          <span class="kpi-unit mono">/ 100</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill meter-cyan" id="meterBact" style="width: 89%;"></div>
+        </div>
+        <div class="kpi-meta" id="valMechSub">Bakteriyel PG/Kardiyolipin afinitesi</div>
+      </article>
+
+      <!-- KPI 4: Human Erythrocyte Hemolysis Risk -->
+      <article class="kpi-card card">
+        <div class="kpi-top">
+          <span class="kpi-title" id="lblKpiHemolysis">İnsan Eritrosit Hemoliz Riski</span>
+          <span class="status-badge" id="badgeHemolysis">Yüksek Hemoliz Riski</span>
+        </div>
+        <div class="kpi-main">
+          <span class="kpi-value mono" id="valHemoScore">81</span>
+          <span class="kpi-unit mono">/ 100</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill meter-crimson" id="meterHemo" style="width: 81%;"></div>
+        </div>
+        <div class="kpi-meta">
+          <span id="lblSelectivity">Seçicilik Oranı</span>: <strong class="mono" id="valSelectivity">1.10×</strong>
+        </div>
+      </article>
+    </section>
+
+    <!-- Split Hero Stage: Interactive Helical Wheel (Left) + Live Lipid Bilayer Simulator (Right) -->
+    <section class="hero-stage-grid">
+      <!-- Left Stage: Helical Wheel Canvas -->
+      <div class="stage-card card">
+        <div class="stage-header">
+          <div>
+            <h2 id="lblWheelTitle">Schiffer–Edmundson Helikal Tekerlek Projeksiyonu</h2>
+            <p class="stage-hint" id="lblWheelHint">Mutasyon için herhangi bir kalıntı dairesine tıklayın</p>
+          </div>
+          <div class="stage-tools">
+            <label class="mini-check">
+              <input type="checkbox" id="chkSectors" checked />
+              <span id="lblWheelSectorToggle">Yüz Sektörü</span>
+            </label>
+            <label class="mini-check">
+              <input type="checkbox" id="chkIndices" checked />
+              <span id="lblWheelIndexToggle">Sıra No</span>
+            </label>
+          </div>
+        </div>
+        <div class="canvas-wrap wheel-wrap">
+          <canvas id="wheelCanvas"></canvas>
+          <div id="wheelTooltip" class="canvas-tooltip" role="tooltip"></div>
+        </div>
+        <div class="stage-legend">
+          <span class="legend-chip"><i class="dot dot-cationic"></i><span id="lblLegCationic">Katyonik (K, R, H)</span></span>
+          <span class="legend-chip"><i class="dot dot-hydro"></i><span id="lblLegHydro">Hidrofobik (I, L, V, F, W, M, A)</span></span>
+          <span class="legend-chip"><i class="dot dot-polar"></i><span id="lblLegPolar">Polar (S, T, N, Q, Y, C)</span></span>
+          <span class="legend-chip"><i class="dot dot-anionic"></i><span id="lblLegAnionic">Anyonik (D, E)</span></span>
+          <span class="legend-chip"><i class="dot dot-special"></i><span id="lblLegSpecial">Özel (G, P)</span></span>
+        </div>
+      </div>
+
+      <!-- Right Stage: Live Lipid Bilayer Interaction Canvas -->
+      <div class="stage-card card">
+        <div class="stage-header">
+          <div>
+            <h2 id="lblMembraneTitle">Canlı Lipit Çift Katmanı Etkileşim Simülasyonu</h2>
+            <p class="stage-hint" id="valMechDesc">Yüksek hidrofobik çekirdekli heliksler dikey demet oluşturup lipit çift katmanını deler.</p>
+          </div>
+          <div class="stage-tools">
+            <button type="button" id="btnTogglePause" class="btn-icon" title="Pause/Play">
+              <span id="lblPlayPause">Duraklat</span>
+            </button>
+          </div>
+        </div>
+        <div class="membrane-switcher">
+          <div class="segmented-control full-width" id="membraneControls">
+            <button type="button" class="seg-btn active" data-membrane="bacteria" id="lblMemBacteria">
+              <span class="mem-dot mem-dot-cyan"></span>
+              <span>Bakteriyel Membran (PG/CL)</span>
+            </button>
+            <button type="button" class="seg-btn" data-membrane="erythrocyte" id="lblMemErythrocyte">
+              <span class="mem-dot mem-dot-crimson"></span>
+              <span>İnsan Eritrositi (PC/Kol.)</span>
+            </button>
+          </div>
+        </div>
+        <div class="canvas-wrap membrane-wrap">
+          <canvas id="membraneCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Sequence Strip & Site-Directed Residue Mutator -->
+    <section class="mutator-section card">
+      <div class="section-head">
+        <div>
+          <h2 id="lblMutatorTitle">Etkileşimli Dizi Şeridi &amp; Nokta Mutasyon Tasarımcısı</h2>
+          <p class="stage-hint" id="lblMutatorHint">Tekerlekten veya diziden bir pozisyon seçin, yeni amino asitle anında değiştirin</p>
+        </div>
+      </div>
+
+      <div class="sequence-strip" id="sequenceStrip" role="listbox" aria-label="Peptide Sequence"></div>
+
+      <div class="mutator-dock">
+        <div class="residue-inspector" id="residueInspector">
+          <div class="inspector-badge" id="inspBadge">G1</div>
+          <div class="inspector-info">
+            <div class="inspector-title">
+              <strong id="inspName">Glisin</strong>
+              <span class="micro-badge" id="inspClass">Konformasyonel</span>
+            </div>
+            <div class="inspector-metrics mono" id="inspMetrics"></div>
+          </div>
+        </div>
+
+        <div class="aa-palette" id="aaPalette" aria-label="Substitute Amino Acid"></div>
+      </div>
+    </section>
+
+    <!-- Synchronized Analytics Canvas + Biological Pharmacology Brief -->
+    <section class="analytics-grid">
+      <div class="stage-card card">
+        <div class="stage-header">
+          <h2 id="lblAnalyticsTitle">Eisenberg Faz Diyagramı &amp; Kayan Pencere Profili</h2>
+          <div class="segmented-control" id="analyticsTabs">
+            <button type="button" class="seg-btn active" data-tab="phase" id="lblTabPhase">Eisenberg ⟨H⟩ – μH Faz Diyagramı</button>
+            <button type="button" class="seg-btn" data-tab="profile" id="lblTabProfile">Kayan Pencere Profili (11 aa)</button>
+          </div>
+        </div>
+        <div class="canvas-wrap analytics-wrap">
+          <canvas id="profileCanvas"></canvas>
+          <div id="profileTooltip" class="canvas-tooltip" role="tooltip"></div>
+        </div>
+      </div>
+
+      <aside class="bio-card card">
+        <div class="bio-card-head">
+          <h2 id="lblBioCardTitle">Farmakolojik &amp; Yapısal Özet</h2>
+          <span class="micro-badge badge-cyan" id="bioTag">Yüksek Hemoliz · Tasarım Başlangıcı</span>
+        </div>
+        <h3 class="bio-peptide-name" id="bioPeptideName">Melittin (Arı Zehri)</h3>
+        <p class="bio-description" id="bioDescription"></p>
+
+        <dl class="bio-specs">
+          <div class="spec-row">
+            <dt id="lblBioOrigin">Biyolojik Kaynak</dt>
+            <dd id="valBioOrigin" class="italic">Apis mellifera</dd>
+          </div>
+          <div class="spec-row">
+            <dt id="lblBioLength">Uzunluk &amp; Molekül Ağırlığı</dt>
+            <dd id="valBioLength" class="mono">26 aa · 2846.5 Da</dd>
+          </div>
+          <div class="spec-row">
+            <dt id="lblBioNaturalTerm">Doğal C-Uç Yapısı</dt>
+            <dd id="valBioNaturalTerm">Amidlenmiş (-NH₂)</dd>
+          </div>
+          <div class="spec-row">
+            <dt id="lblBioHydroRatio">Hidrofobik Oran</dt>
+            <dd id="valBioHydroRatio" class="mono">46%</dd>
+          </div>
+          <div class="spec-row">
+            <dt id="lblBioWliRatio">Hacimli W/L/I Oranı</dt>
+            <dd id="valBioWliRatio" class="mono">31%</dd>
+          </div>
+        </dl>
+
+        <div class="bio-assessment-box" id="bioAssessmentBox">
+          <strong id="lblBioAssessment">Biyofiziksel Değerlendirme</strong>
+          <p id="valBioAssessment"></p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Concise Scientific Methodology & Literature References -->
+    <section class="methodology-section card">
+      <h2 id="lblMethodTitle">Bilimsel Metodoloji &amp; Biyofiziksel Temeller</h2>
+      <div class="method-grid">
+        <div class="method-col">
+          <h3 id="lblMethod1Title">1. Eisenberg Hidrofobik Momenti (μH) &amp; Helikal Tekerlek</h3>
+          <p id="lblMethod1Body"></p>
+          <div class="formula-box mono">μH = (1/N) · √[(Σ Hᵢ sin(iθ))² + (Σ Hᵢ cos(iθ))²]</div>
+        </div>
+        <div class="method-col">
+          <h3 id="lblMethod2Title">2. Boman İndeksi, pH-Bağımlı Yük &amp; Seçicilik Dengesi</h3>
+          <p id="lblMethod2Body"></p>
+          <div class="formula-box mono">Boman = (1/N) · Σ ΔGᵢ (Radzicka–Wolfenden, kcal/mol)</div>
+        </div>
+        <div class="method-col">
+          <h3 id="lblMethod3Title">3. Membran Bozulma Modelleri &amp; Rasyonel Optimizasyon</h3>
+          <p id="lblMethod3Body"></p>
+          <div class="formula-box mono">PG/CL (−) vs. PC/Cholesterol (±) → Selectivity Gate</div>
+        </div>
+      </div>
+
+      <div class="refs-block">
+        <h3 id="lblRefsTitle">Temel Literatür Kaynakları</h3>
+        <ol class="refs-list">
+          <li><strong>Eisenberg, D., Weiss, R. M. &amp; Terwilliger, T. C.</strong> (1982). The helical hydrophobic moment: a measure of the amphiphilicity of a helix. <em>Nature</em>, 299, 371–374.</li>
+          <li><strong>Eisenberg, D., Schwarz, E., Komaromy, M. &amp; Wall, R.</strong> (1984). Analysis of membrane and surface protein sequences with the hydrophobic moment plot. <em>Journal of Molecular Biology</em>, 179(1), 125–142.</li>
+          <li><strong>Schiffer, M. &amp; Edmundson, A. B.</strong> (1967). Use of helical wheels to represent the structures of proteins and to identify segments with helical potential. <em>Biophysical Journal</em>, 7(2), 121–135.</li>
+          <li><strong>Zasloff, M.</strong> (2002). Antimicrobial peptides of multicellular organisms. <em>Nature</em>, 415, 389–395.</li>
+          <li><strong>Boman, H. G.</strong> (2003). Antibacterial peptides: basic facts and emerging concepts. <em>Journal of Internal Medicine</em>, 254(3), 197–215.</li>
+          <li><strong>Brogden, K. A.</strong> (2005). Antimicrobial peptides: pore formers or metabolic inhibitors in bacteria? <em>Nature Reviews Microbiology</em>, 3(3), 238–250.</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span id="lblFooterNote">AMP-Tekerlek · Açık kaynaklı hesaplamalı peptit biyoinformatiği ve membran farmakolojisi aracı.</span>
+      <a href="https://github.com/sefayilmaz-bio/amptekerlek" target="_blank" rel="noopener noreferrer" class="mono">github.com/sefayilmaz-bio/amptekerlek</a>
+    </footer>
+  </div>
+
+  <!-- Custom Peptide Input Modal -->
+  <div class="modal-overlay" id="customModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lblModalTitle">
+    <div class="modal-dialog card">
+      <div class="modal-head">
+        <h2 id="lblModalTitle">Özel Antimikrobiyal Peptit Girişi</h2>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc" id="lblModalDesc"></p>
+
+      <div class="form-field">
+        <label for="customNameInput" id="lblModalName">Peptit Adı</label>
+        <input type="text" id="customNameInput" class="text-input" placeholder="Örn. Tasarım AMP-01" />
+      </div>
+
+      <div class="form-field">
+        <label for="customSeqInput" id="lblModalSeq">Amino Asit Dizisi (FASTA veya Düz Metin)</label>
+        <textarea id="customSeqInput" class="textarea-input mono" rows="4" spellcheck="false" placeholder=">Tasarim_AMP&#10;GIGKFLKKAKKFGKAFVKILKK"></textarea>
+      </div>
+
+      <div class="modal-examples">
+        <span id="lblModalExamples">Hızlı Örnekler:</span>
+        <div class="example-chips" id="exampleChips"></div>
+      </div>
+
+      <label class="checkbox-row" for="customAmidatedInput">
+        <input type="checkbox" id="customAmidatedInput" checked />
+        <span id="lblModalAmidated">C-uç Amidasyon (-NH₂) uygula</span>
+      </label>
+
+      <div class="modal-error" id="customModalError" role="alert"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnModalCancel" class="btn btn-ghost">İptal</button>
+        <button type="button" id="btnModalApply" class="btn btn-primary">Peptidi Analiz Et</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
